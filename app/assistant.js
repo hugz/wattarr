@@ -144,7 +144,7 @@ export function verifier(nom, octets) {
 // --- Écrans -------------------------------------------------------------------------------------------------
 
 function etapes(n) {
-  const noms = ["Puissance", "Heures creuses", "Consommation"];
+  const noms = ["Puissance", "Heures creuses", "Consommation"]; // titres courts des étapes
   return `<p class="etapes">${noms.map((x, i) => (i + 1 === n ? `<b>${i + 1}. ${x}</b>` : `${i + 1}. ${x}`)).join(" → ")}</p>`;
 }
 
@@ -193,14 +193,14 @@ function etapeHeuresCreuses(a) {
   const exemples = a.inconnues ? "" : depliant("Partir d'un exemple",
     liste("a-exemple", "Exemple", Object.keys(EXEMPLES).map((k) => [k, k]), a.exemple || null,
       { cache: true, vide: "Choisir un exemple pour pré-remplir le tableau…" }), { ico: "idee", id: "exemples" });
-  return `<section class="cadre"><h2>Heures creuses</h2>
-    ${liste("a-jour", "Zen Week-End Plus : jour de semaine au prix du week-end", Object.entries(JOURS_CHOISIS), a.jour,
-      { aide: "Avec cette offre, le client choisit un jour (lundi, mercredi ou vendredi) payé au prix réduit du week-end. Mercredi par défaut ; il ne sert qu'à cette offre." })}
-    <div><h4>Heures creuses de votre compteur</h4>
-    ${legende(`Écrites sur la facture. Elles servent à ${f.listeGras(suivent)} ; les autres offres ont leurs propres heures (voir plus bas).`)}</div>
+  return `<section class="cadre"><h2>Heures creuses de votre compteur</h2>
+    ${legende(`Écrites sur la facture. Elles servent à ${f.listeGras(suivent)} ; les autres offres ont leurs propres heures (voir plus bas).`)}
     ${saisie}
     ${problemes.map((p) => alerte("erreur", f.esc(p))).join("")}
     ${caseACocher("a-inconnues", "Je ne connais pas mes heures creuses (22h – 6h supposé, à corriger dès que possible)", a.inconnues)}
+    <div class="options-offre"><h4>Options par offre</h4>
+    ${liste("a-jour", "Zen Week-End Plus : jour de semaine au prix du week-end", Object.entries(JOURS_CHOISIS), a.jour,
+      { aide: "Avec cette offre, le client choisit un jour (lundi, mercredi ou vendredi) payé au prix réduit du week-end. Mercredi par défaut ; il ne sert qu'à cette offre." })}</div>
   </section>
   ${navigation(1, bouton("Suivant", "a-etape", { type: "primaire", valeur: 3, ico: "suivant", inactif: problemes.length > 0 || pasDePlage }))}
   ${exemples}
@@ -214,13 +214,15 @@ function etapeFichier(a, deja) {
   else if (v) retour = alerte("succes", `Fichier reconnu (${f.esc(v.format)}) : consommation du ${f.date(v.premier)} au ${f.date(v.dernier)} (${v.jours} jours).`);
   else if (v === null && deja) retour = legende("Sans nouveau fichier, celui déjà déposé est gardé.");
   return `<section class="cadre"><h2>Votre consommation</h2>
-    <div><p><b>${FORMATS.length} fichiers acceptés, au choix</b> : la consommation toutes les 30 minutes, reconnue toute seule au dépôt.</p>
+    <div><p>La consommation toutes les 30 minutes mesurée par le Linky. <b>Un fichier, au choix parmi :</b></p>
     <ul class="formats">${FORMATS.map((fm) => `<li><b>${f.esc(fm.nom)}</b> — ${fm.aide}</li>`).join("")}</ul>
-    <p style="margin:0">Un an de données, c'est l'idéal : il faut un été et un hiver pour juger les offres.</p></div>
+    <p style="margin:0">Il est reconnu tout seul au dépôt. Un an de données, c'est l'idéal : il faut un été et un hiver pour juger les offres.</p></div>
     <label class="depot" data-depot>${icone("fichier")}<span><b>Choisir le fichier</b> ou le glisser ici</span>
       <small>Fichier de consommation (${FORMATS.map((fm) => fm.source).join(" ou ")}) · CSV</small>
       <input type="file" accept=".csv,text/csv" data-champ="a-fichier"></label>
     ${retour}
+    <div class="essai">${legende("Pas de fichier sous la main ? Voyez ce que Wattarr montre avec la consommation réelle d'un foyer.")}
+      ${bouton("Essayer avec un exemple", "exemple", { ico: "science" })}</div>
     ${legende(`${icone("cadenas")} Vos données ne quittent pas votre ordinateur : le fichier est lu et les calculs sont faits dans votre navigateur, rien n'est envoyé à un serveur. Seules les mesures (dates et puissances, sans n° de compteur ni nom) sont gardées, dans ce navigateur, pour la prochaine visite. Le fichier lui-même n'est pas conservé.`)}
   </section>
   ${navigation(2, bouton("Comparer les offres", "a-terminer", { type: "primaire", ico: "valider", inactif: !(v && !v.erreur) && !deja }))}`;

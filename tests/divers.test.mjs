@@ -147,7 +147,22 @@ test("open data de la CRE : une grille par puissance, depuis 2022, prix TTC", ()
 
 test("noms des fichiers publiés : aucun mot visé par les bloqueurs de publicité (sinon le site ne s'affiche plus)", async () => {
   const { readdirSync } = await import("node:fs");
-  const fichiers = ["app", "moteur", "offres", "tarifs", "css", "assets"].flatMap((d) => readdirSync(new URL(`../${d}/`, import.meta.url), { recursive: true }).map((f) => `${d}/${f}`));
+  const fichiers = ["app", "moteur", "offres", "tarifs", "css", "assets", "exemple"].flatMap((d) => readdirSync(new URL(`../${d}/`, import.meta.url), { recursive: true }).map((f) => `${d}/${f}`));
   const interdits = /analy|stat|track|kpi|metric|pixel|beacon|telemetr|\bads?\b|advert|banner|\bpub|promo|sponsor|affiliat|counter|tag(s|manager)?\b/i;
   assert.deepEqual(fichiers.filter((f) => interdits.test(f)), []);
+});
+
+test("l'exemple de l'étape 3 : un fichier EDF lisible, sans renseignement personnel, avec des réglages valides", async () => {
+  const { readFileSync } = await import("node:fs");
+  const exemple = await import("../app/exemple.js");
+  const octets = readFileSync(new URL(`../${exemple.FICHIER}`, import.meta.url));
+  const v = verifier(exemple.FICHIER, octets);
+  assert.equal(v.erreur, null);
+  assert.equal(v.format, "Espace client EDF");
+  assert.ok(v.jours > 365, "au moins un an, pour voir un été et un hiver");
+  assert.deepEqual(rg.lire(rg.ecrire(exemple.REGLAGES)), exemple.REGLAGES);
+  const texte = decoder(octets);
+  assert.ok(!/[1-9]\d{13}/.test(texte), "aucun n° de compteur (PRM) dans le fichier");
+  assert.ok(texte.split(/\r?\n/).every((l) => !l.trim() || /^(\d{2}\/\d{2}\/\d{4};;|\d{2}:\d{2}:\d{2};\d+;Réelle|R.capitulatif|Date et heure de rel.ve)/.test(l)),
+    "seulement l'en-tête d'EDF et des mesures");
 });

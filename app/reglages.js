@@ -34,11 +34,14 @@ export function ongletReglages(etat, d, a, oa, communes, theme) {
   return `<h2>Vos réglages</h2>
     <ul><li>Puissance souscrite : <b>${r.puissance_kva} kVA</b></li><li>Heures creuses du compteur : <b>${f.esc(texteHc)}</b></li>
       <li>Jour choisi pour Zen Week-End Plus : <b>${JOURS_CHOISIS[r.jour_choisi]}</b></li>
-      <li>Consommation : fichier déposé, du <b>${f.date(d.premier_jour)}</b> au <b>${f.date(d.dernier_jour)}</b></li></ul>
-    <div class="navigation" style="justify-content:flex-start;flex-wrap:wrap">
+      <li>Consommation : ${etat.exemple ? "fichier d'exemple" : "fichier déposé"}, du <b>${f.date(d.premier_jour)}</b> au <b>${f.date(d.dernier_jour)}</b></li></ul>
+    ${etat.exemple
+      ? `<div class="navigation" style="justify-content:flex-start">${bouton("Comparer avec mon fichier", "quitter-exemple", { type: "primaire", ico: "fichier" })}</div>`
+        + legende("Ce sont les réglages du foyer de l'exemple ; rien n'est gardé dans votre navigateur.")
+      : `<div class="navigation" style="justify-content:flex-start;flex-wrap:wrap">
       ${bouton("Modifier les réglages ou le fichier", "modifier", { type: "primaire", ico: "modifier" })}
-      ${bouton("Effacer mes données de ce navigateur", "effacer", { ico: "effacer", titre: null })}</div>
-    ${legende("Réglages et mesures sont gardés seulement dans ce navigateur. Les effacer ramène à l'assistant.")}
+      ${bouton("Effacer mes données de ce navigateur", "effacer", { ico: "effacer", titre: null })}</div>`
+        + legende("Réglages et mesures sont gardés seulement dans ce navigateur. Les effacer ramène à l'assistant.")}
     ${etat.refus ? alerte("attention", "Ce navigateur refuse de garder les données (navigation privée, stockage plein ou bloqué) : il faudra redéposer le fichier à la prochaine visite.") : ""}
     ${afficherConseilPuissance(a, d, oa)}
     ${frises(lignesFrises(hc))}

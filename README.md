@@ -19,8 +19,8 @@ fournisseur, ne demande pas de code (voir [`offres/LISEZMOI.md`](offres/LISEZMOI
 
 ## Ce qu'il faut
 
-Un seul fichier : la consommation toutes les 30 minutes mesurée par le Linky. **Deux fichiers sont acceptés, au
-choix** (l'app reconnaît lequel au dépôt) :
+Un seul fichier : la consommation toutes les 30 minutes mesurée par le Linky, **au choix parmi deux formats**
+(l'app reconnaît lequel au dépôt) :
 
 - **espace client EDF** (*Ma consommation* → télécharger les données) : dans le zip téléchargé, prendre
   **`mes-puissances-atteintes-30min.csv`** ;
@@ -32,6 +32,14 @@ choix** (l'app reconnaît lequel au dépôt) :
 
 Un an de données, c'est l'idéal : il faut un été et un hiver pour juger les offres. Si les deux sont disponibles,
 celui d'EDF est souvent plus complet (des jours peuvent manquer dans celui d'Enedis).
+
+### Essayer sans fichier
+
+Le bouton **« Essayer avec un exemple »** (dernière étape de l'assistant) montre les résultats avec la consommation
+réelle d'un foyer : deux ans d'export de l'espace client EDF (9 kVA, heures creuses 22h – 6h), dans
+[`exemple/`](exemple/). Le n° de compteur et le code postal, présents seulement dans le nom du fichier, y sont
+remplacés par des 9. Ce fichier montre aussi le format attendu. En mode exemple, rien n'est gardé dans le
+navigateur.
 
 ## Vos données ne quittent pas votre ordinateur
 

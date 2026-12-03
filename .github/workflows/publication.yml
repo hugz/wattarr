@@ -51,7 +51,7 @@ jobs:
       - name: Le site (fichiers publiés seulement)
         run: |
           mkdir -p _site/donnees
-          cp -r index.html a-propos.html LICENSE app moteur offres tarifs css assets _site/
+          cp -r index.html a-propos.html LICENSE app moteur offres tarifs css assets exemple _site/
       - name: Données déjà publiées (jours EJP passés, couleurs RTE gardées d'une fois sur l'autre)
         run: |
           for f in tempo.json ejp.json; do

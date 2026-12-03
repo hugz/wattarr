@@ -17,7 +17,7 @@ import { mettreAJour } from "./maj-donnees.mjs";
 const RACINE = fileURLToPath(new URL("..", import.meta.url));
 const INTERVALLE = 6 * 3600 * 1000;
 // Seuls ces fichiers et dossiers du dépôt sont publiés (jamais tests/, outils/, .git…)
-const PUBLICS = new Set(["index.html", "a-propos.html", "LICENSE", "app", "moteur", "offres", "tarifs", "css", "assets"]);
+const PUBLICS = new Set(["index.html", "a-propos.html", "LICENSE", "app", "moteur", "offres", "tarifs", "css", "assets", "exemple"]);
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2",

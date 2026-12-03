@@ -6,7 +6,9 @@ import { deIso, jourSemaine } from "../moteur/temps.js";
 import * as assistant from "./assistant.js";
 import { ajusterMois } from "./cartes.js";
 import { alerte, bouton } from "./composants.js";
+import { date as dateFr } from "./format.js";
 import * as donnees from "./donnees.js";
+import * as exemple from "./exemple.js";
 import { ongletJour } from "./jour.js";
 import { ongletMensuel } from "./mensuel.js";
 import { ongletReglages } from "./reglages.js";
@@ -20,7 +22,7 @@ const PIED = '<footer class="pied"><a href="a-propos.html">À propos</a> · Vos 
   + '<a href="https://github.com/hugz/wattarr" rel="noopener">Code source</a> (licence MIT)</footer>';
 
 const etat = {
-  vue: "assistant", a: assistant.nouvelAssistant(), reglages: null, points: null, refus: false,
+  vue: "assistant", a: assistant.nouvelAssistant(), reglages: null, points: null, refus: false, exemple: false,
   periode: { choix: "365", nbMois: 3, annee: null, du: null, au: null, ouverte: false },
   offreA: null, offreB: null, onglet: "synthese", mensuelAutres: [], multiOuvert: false,
   semaine: null, jourChoisi: null, unite: "€", tri: {}, ouverts: {},
@@ -93,7 +95,10 @@ function vueTableau() {
   else if (etat.onglet === "tempo") contenu = ongletTempo(etat, a, graphique);
   else if (etat.onglet === "reglages") contenu = ongletReglages(etat, d, a, oa, etat.communes, stockage.theme());
   else contenu = ongletSynthese(a, d, oa, ob);
-  return `${tableau.entete(etat, d, a)}${tableau.avertissements(d, a)}${tableau.barreOnglets(etat.onglet, Boolean(a.tempo))}
+  const bandeau = etat.exemple ? alerte("info", `<b>Exemple</b> : la consommation réelle d'un foyer (${exemple.DESCRIPTION}), `
+    + `du ${dateFr(d.premier_jour)} au ${dateFr(d.dernier_jour)}. Rien n'est gardé dans votre navigateur.`
+    + `<div style="margin-top:.6rem">${bouton("Comparer avec mon fichier", "quitter-exemple", { type: "primaire", ico: "fichier" })}</div>`, "science") : "";
+  return `${tableau.entete(etat, d, a)}${bandeau}${tableau.avertissements(d, a)}${tableau.barreOnglets(etat.onglet, Boolean(a.tempo))}
     <section class="vue" role="tabpanel">${contenu}</section>`;
 }
 
@@ -126,12 +131,38 @@ async function deposer(fichier) {
   afficher();
 }
 
+async function essayerExemple() {
+  try {
+    const r = await fetch(new URL(`../${exemple.FICHIER}`, import.meta.url));
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const v = assistant.verifier(exemple.FICHIER, new Uint8Array(await r.arrayBuffer()));
+    if (v.erreur) throw new Error(v.erreur);
+    Object.assign(etat, { exemple: true, reglages: exemple.REGLAGES, points: v.points, d: null, vue: "tableau", onglet: "synthese",
+      semaine: null, jourChoisi: null, offreA: null, offreB: null });
+  } catch (e) {
+    etat.a.fichier = { erreur: `Exemple indisponible pour le moment (${e.message}).` };
+  }
+  afficher();
+  haut();
+}
+
+/** Sortie de l'exemple : les données gardées du visiteur s'il y en a, sinon l'assistant. */
+function quitterExemple() {
+  const garde = stockage.lire();
+  Object.assign(etat, { exemple: false, d: null, semaine: null, jourChoisi: null, offreA: null, offreB: null,
+    reglages: garde?.reglages ?? null, points: garde?.points ?? null, vue: garde ? "tableau" : "assistant",
+    a: assistant.nouvelAssistant(garde?.reglages ?? null) });
+  if (!garde) etat.a.etape = 3;
+  afficher();
+  haut();
+}
+
 function terminer() {
   const { hc } = assistant.heuresCreusesSaisies(etat.a);
   const reglages = { puissance_kva: Number(etat.a.puissance), heures_creuses: hc, jour_choisi: etat.a.jour };
   const points = etat.a.fichier && !etat.a.fichier.erreur ? etat.a.fichier.points : etat.points;
   etat.refus = !stockage.ecrire(reglages, points);
-  Object.assign(etat, { reglages, points, d: null, vue: "tableau", a: assistant.nouvelAssistant(), semaine: null, jourChoisi: null });
+  Object.assign(etat, { reglages, points, d: null, vue: "tableau", a: assistant.nouvelAssistant(), semaine: null, jourChoisi: null, exemple: false });
   afficher();
   haut();
 }
@@ -141,6 +172,8 @@ const actions = {
   "a-ajouter": (cle) => { etat.a[cle].push(["", ""]); afficher(); },
   "a-retirer": (v) => { const [cle, i] = v.split(":"); etat.a[cle].splice(Number(i), 1); afficher(); },
   "a-terminer": terminer,
+  exemple: essayerExemple,
+  "quitter-exemple": quitterExemple,
   onglet: (v) => { etat.onglet = v; etat.periode.ouverte = false; afficher(); },
   periode: () => { etat.periode.ouverte = !etat.periode.ouverte; afficher(); },
   inverser: () => { [etat.offreA, etat.offreB] = [etat.offreB, etat.offreA]; afficher(); },

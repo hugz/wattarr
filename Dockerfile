@@ -18,6 +18,7 @@ COPY offres/ offres/
 COPY tarifs/ tarifs/
 COPY css/ css/
 COPY assets/ assets/
+COPY exemple/ exemple/
 COPY outils/maj-donnees.mjs outils/serveur.mjs outils/
 
 # Dossier de données (volume) : grilles de la CRE, calendriers ; rien de personnel

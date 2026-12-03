@@ -200,6 +200,10 @@ select:hover, input:hover { border-color: var(--doux); }
 .depot small { color: var(--doux); }
 .depot input { display: none; }
 .formats { margin: 0; padding-left: 1.3rem; }
+.options-offre { border-top: 1px solid var(--champ-bord); padding-top: 1rem; display: grid; gap: .6rem; }
+.options-offre h4 { margin: 0; }
+.essai { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
+.essai .legende { margin: 0; }
 .formats li { margin: .45rem 0; }
 
 /* ---------- Cartes (synthèse, jour, frises) ---------- */
