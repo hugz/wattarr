@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Wattarr</title>
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f47230"/>
+      <stop offset=".5" stop-color="#f6b93b"/>
+      <stop offset="1" stop-color="#00b894"/>
+    </linearGradient>
+    <linearGradient id="eclair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="1" stop-color="#f6a13b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="248" fill="url(#fond)"/>
+  <circle cx="256" cy="256" r="194" fill="#1b1e25"/>
+  <polyline points="134,192 194,356 256,240 318,356 378,192" fill="none" stroke="#ffffff"
+            stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M276 78 L216 176 L254 176 L236 238 L304 136 L266 136 Z" fill="url(#eclair)"
+        stroke="#1b1e25" stroke-width="12" stroke-linejoin="round" paint-order="stroke"/>
+</svg>

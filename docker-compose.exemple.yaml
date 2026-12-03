@@ -1,0 +1,17 @@
+# Wattarr, comparateur d'offres d'électricité : copier ce fichier sous le nom docker-compose.yaml dans un dossier vide, puis
+#   mkdir donnees && sudo chown 1000:1000 donnees     (le conteneur n'est pas root)
+#   docker compose up -d --build
+# et ouvrir http://<adresse de la machine>:8502
+# Le calcul se fait dans le navigateur des visiteurs : ce conteneur ne sert que des fichiers (page, code, tarifs).
+services:
+  wattarr:
+    build: <chemin du dépôt>
+    container_name: wattarr
+    restart: unless-stopped
+    ports:
+      - 8502:8080           # port de la machine : port du conteneur
+    volumes:
+      - ./donnees:/donnees  # grilles tarifaires, couleurs Tempo, jours EJP (rien de personnel)
+    env_file:
+      - path: secrets.env   # facultatif : CLIENT=… et SECRET=… de l'API RTE (couleurs Tempo officielles)
+        required: false

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr" data-theme="sombre">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <title>À propos · Wattarr</title>
+    <meta name="description" content="Wattarr : comment il fonctionne, ce qu'il fait de vos données (rien ne quitte votre ordinateur), d'où viennent les tarifs, mentions légales.">
+    <meta name="color-scheme" content="dark light">
+    <link rel="icon" href="assets/wattarr.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/wattarr.css">
+    <script src="app/theme.js"></script>
+  </head>
+  <body>
+    <main id="app" class="page-texte">
+      <header class="entete"><div class="marque"><img class="logo" src="assets/wattarr.svg" alt="">
+        <div><h1>Wattarr</h1><p>Comparateur d'offres d'électricité · <a href="./">retour au comparateur</a></p></div></div></header>
+
+      <h2>À propos</h2>
+      <p>Wattarr répond à une question : <b>quelle offre d'électricité aurait coûté le moins avec ma consommation ?</b>
+        Il applique chaque offre à la même consommation, heure par heure, celle que votre compteur Linky a mesurée, avec
+        les vrais prix de chaque date et les vrais jours Tempo et EJP. Il constate et compare ; il ne conseille pas, et
+        il n'est lié à aucun fournisseur.</p>
+
+      <h3>Vos données ne quittent pas votre ordinateur</h3>
+      <ul>
+        <li>Le fichier de consommation est lu <b>dans votre navigateur</b>, et tous les calculs y sont faits : rien n'est
+          envoyé à un serveur.</li>
+        <li>Pour vous éviter de tout ressaisir, vos réglages et vos mesures (des dates et des puissances, sans n° de
+          compteur ni nom) sont gardés <b>dans le stockage de votre navigateur</b>, sur votre appareil seulement. Le
+          fichier lui-même n'est pas conservé. Le bouton <i>Effacer mes données de ce navigateur</i> (onglet
+          <i>Réglages</i>) les supprime.</li>
+        <li><b>Aucun cookie, aucune mesure d'audience, aucune publicité, aucun service tiers</b> : la police et les
+          icônes sont hébergées avec le site.</li>
+      </ul>
+
+      <h3>D'où viennent les prix et les jours</h3>
+      <ul>
+        <li>Tarifs réglementés d'EDF (Base, HP/HC, Tempo) : historique officiel de la Commission de régulation de
+          l'énergie, <a href="https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels" rel="noopener">publié sur data.gouv.fr</a>.</li>
+        <li>Offres de marché (Zen Estival, Zen Week-End, Zen Week-End Plus) : grilles de prix publiées par EDF, saisies
+          à la main ; EJP : relevés publiés (l'option est fermée aux nouveaux clients depuis 1998).</li>
+        <li>Couleurs des jours Tempo : RTE (et <a href="https://www.api-couleur-tempo.fr" rel="noopener">api-couleur-tempo.fr</a>
+          en secours) ; jours EJP : EDF, relevés par <a href="https://jourtempo.fr" rel="noopener">jourtempo.fr</a>.</li>
+        <li>Mise à jour automatique plusieurs fois par jour. Chaque grille indique sa source ; une grille appliquée avant
+          sa première date est signalée « prix estimé ».</li>
+      </ul>
+
+      <h3>Limites</h3>
+      <p>Les montants sont des <b>estimations</b> à partir des mesures du compteur : une heure sans mesure n'est comptée
+        pour aucune offre, les éventuelles remises ou promotions ne sont pas prises en compte, et la facture réelle peut
+        différer (relevés, arrondis, taxes locales). Comparez avant de changer d'offre, et vérifiez les conditions
+        auprès du fournisseur.</p>
+
+      <h3>Code source et remerciements</h3>
+      <p>Wattarr est un logiciel libre, sous licence MIT : <a href="https://github.com/hugz/wattarr" rel="noopener">code
+        source sur GitHub</a>, où signaler un problème ou proposer une amélioration. Merci au
+        <a href="https://comparateur-abonnements-electricite.fr" rel="noopener">Comparateur d'abonnements
+        d'électricité</a>, qui a inspiré cette application. Police Source Sans 3 (licence SIL OFL 1.1), icônes Material
+        Symbols (licence Apache 2.0).</p>
+
+      <h3>Mentions légales</h3>
+      <p>Site personnel, non commercial, édité par un particulier (article 6, III, 2 de la loi n° 2004-575 du 21 juin
+        2004 pour la confiance dans l'économie numérique). Contact : par le
+        <a href="https://github.com/hugz/wattarr/issues" rel="noopener">dépôt du projet</a>.<br>
+        Hébergement : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis
+        (<a href="https://github.com" rel="noopener">github.com</a>).</p>
+    </main>
+  </body>
+</html>

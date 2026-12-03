@@ -1,0 +1,8 @@
+# Ne jamais envoyer dans l'image :
+secrets.env
+*.env
+.git
+node_modules
+tests
+donnees
+*.md

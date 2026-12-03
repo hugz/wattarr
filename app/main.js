@@ -1,0 +1,296 @@
+// Wattarr dans le navigateur : l'état de l'écran, l'affichage, les actions du visiteur. Tout est calculé ici, dans le
+// navigateur : le fichier déposé n'est envoyé nulle part.
+
+import { analyser, charger, puissanceInferieure } from "../moteur/calcul.js";
+import { deIso, jourSemaine } from "../moteur/temps.js";
+import * as assistant from "./assistant.js";
+import { ajusterMois } from "./cartes.js";
+import { alerte, bouton } from "./composants.js";
+import * as donnees from "./donnees.js";
+import { ongletJour } from "./jour.js";
+import { ongletMensuel } from "./mensuel.js";
+import { ongletReglages } from "./reglages.js";
+import * as stockage from "./stockage.js";
+import { ongletSynthese } from "./synthese.js";
+import * as tableau from "./tableau.js";
+import { ongletTempo } from "./tempo.js";
+
+const app = document.getElementById("app");
+const PIED = '<footer class="pied"><a href="a-propos.html">À propos</a> · Vos données ne quittent pas votre ordinateur · '
+  + '<a href="https://github.com/hugz/wattarr" rel="noopener">Code source</a> (licence MIT)</footer>';
+
+const etat = {
+  vue: "assistant", a: assistant.nouvelAssistant(), reglages: null, points: null, refus: false,
+  periode: { choix: "365", nbMois: 3, annee: null, du: null, au: null, ouverte: false },
+  offreA: null, offreB: null, onglet: "synthese", mensuelAutres: [], multiOuvert: false,
+  semaine: null, jourChoisi: null, unite: "€", tri: {}, ouverts: {},
+  d: null, communes: null, analyses: new Map(), graphiques: new Map(), erreur: null,
+};
+
+// --- Thème --------------------------------------------------------------------------------------------------
+
+const clairDemande = matchMedia("(prefers-color-scheme: light)");
+
+function appliquerTheme() {
+  const t = stockage.theme();
+  document.documentElement.dataset.theme = t === "appareil" ? (clairDemande.matches ? "clair" : "sombre") : t;
+}
+clairDemande.addEventListener("change", () => { appliquerTheme(); afficher(); });
+
+// --- Données ------------------------------------------------------------------------------------------------
+
+async function preparer() {
+  const kva = etat.reglages.puissance_kva;
+  const bas = puissanceInferieure(kva);
+  try {
+    const [communes, sources] = await Promise.all([donnees.communes(), donnees.grilles(bas ? [kva, bas] : [kva])]);
+    etat.communes = communes;
+    etat.d = charger(etat.reglages, etat.points, sources, communes.jours);
+    etat.analyses.clear();
+  } catch (e) {
+    etat.erreur = e;
+  }
+  afficher();
+}
+
+function analyse(debut, fin) {
+  const cle = `${debut}:${fin}`;
+  if (!etat.analyses.has(cle)) {
+    if (etat.analyses.size > 12) etat.analyses.clear();
+    etat.analyses.set(cle, analyser(etat.d, debut, fin));
+  }
+  return etat.analyses.get(cle);
+}
+
+// --- Affichage ----------------------------------------------------------------------------------------------
+
+function vueTableau() {
+  if (etat.erreur) return alerte("erreur", `Calcul impossible : ${etat.erreur.message}`);
+  const d = etat.d;
+  if (!d) {
+    preparer();
+    return '<p class="legende" style="text-align:center;padding-top:30vh">Calcul des tarifs en cours…</p>';
+  }
+  if (!d.heures.length) {
+    return alerte("erreur", "Le fichier déposé ne contient aucune mesure exploitable.") + bouton("Déposer un autre fichier", "modifier");
+  }
+  if (d.grilles.size < 2) {
+    return alerte("erreur", `Moins de deux grilles tarifaires à ${d.reglages.puissance_kva} kVA : impossible de comparer (données publiques indisponibles ?).`)
+      + bouton("Modifier les réglages ou le fichier", "modifier");
+  }
+  const [debut, fin] = tableau.bornes(etat.periode, d);
+  const a = analyse(debut, fin);
+  if (a.offres.length < 2) {
+    return tableau.entete(etat, d, a) + alerte("erreur", `Moins de deux offres ont des prix sur toute cette période à ${d.reglages.puissance_kva} kVA : choisir une période plus courte (bouton de la période, en haut).`);
+  }
+  tableau.choisirOffres(etat, a);
+  const oa = etat.offreA, ob = etat.offreB;
+  if (etat.onglet === "tempo" && !a.tempo) etat.onglet = "synthese";
+  const graphique = (id, fn) => etat.graphiques.set(id, fn);
+  let contenu;
+  if (etat.onglet === "mensuel") contenu = ongletMensuel(etat, a, oa, ob, graphique);
+  else if (etat.onglet === "jour") contenu = ongletJour(etat, d, oa, ob, graphique);
+  else if (etat.onglet === "tempo") contenu = ongletTempo(etat, a, graphique);
+  else if (etat.onglet === "reglages") contenu = ongletReglages(etat, d, a, oa, etat.communes, stockage.theme());
+  else contenu = ongletSynthese(a, d, oa, ob);
+  return `${tableau.entete(etat, d, a)}${tableau.avertissements(d, a)}${tableau.barreOnglets(etat.onglet, Boolean(a.tempo))}
+    <section class="vue" role="tabpanel">${contenu}</section>`;
+}
+
+function dessinerGraphiques() {
+  for (const el of app.querySelectorAll("[data-graphique]")) {
+    const fn = etat.graphiques.get(el.dataset.graphique);
+    if (fn) el.innerHTML = fn(Math.max(280, el.clientWidth));
+  }
+  ajusterMois(app);
+}
+
+function afficher() {
+  etat.graphiques.clear();
+  app.innerHTML = `<div class="vue">${etat.vue === "assistant" ? assistant.vueAssistant(etat.a, etat.points !== null) : vueTableau()}</div>${PIED}`;
+  for (const det of app.querySelectorAll("details[data-depliant]")) {
+    if (etat.ouverts[det.dataset.depliant]) det.open = true;
+  }
+  dessinerGraphiques();
+}
+
+// --- Actions ------------------------------------------------------------------------------------------------
+
+function haut() {
+  window.scrollTo({ top: 0 });
+}
+
+async function deposer(fichier) {
+  if (!fichier) return;
+  etat.a.fichier = assistant.verifier(fichier.name, new Uint8Array(await fichier.arrayBuffer()));
+  afficher();
+}
+
+function terminer() {
+  const { hc } = assistant.heuresCreusesSaisies(etat.a);
+  const reglages = { puissance_kva: Number(etat.a.puissance), heures_creuses: hc, jour_choisi: etat.a.jour };
+  const points = etat.a.fichier && !etat.a.fichier.erreur ? etat.a.fichier.points : etat.points;
+  etat.refus = !stockage.ecrire(reglages, points);
+  Object.assign(etat, { reglages, points, d: null, vue: "tableau", a: assistant.nouvelAssistant(), semaine: null, jourChoisi: null });
+  afficher();
+  haut();
+}
+
+const actions = {
+  "a-etape": (v) => { etat.a.etape = Number(v); afficher(); haut(); },
+  "a-ajouter": (cle) => { etat.a[cle].push(["", ""]); afficher(); },
+  "a-retirer": (v) => { const [cle, i] = v.split(":"); etat.a[cle].splice(Number(i), 1); afficher(); },
+  "a-terminer": terminer,
+  onglet: (v) => { etat.onglet = v; etat.periode.ouverte = false; afficher(); },
+  periode: () => { etat.periode.ouverte = !etat.periode.ouverte; afficher(); },
+  inverser: () => { [etat.offreA, etat.offreB] = [etat.offreB, etat.offreA]; afficher(); },
+  modifier: () => { etat.a = assistant.nouvelAssistant(etat.reglages); etat.vue = "assistant"; afficher(); haut(); },
+  effacer: () => {
+    stockage.effacer();
+    Object.assign(etat, { reglages: null, points: null, d: null, vue: "assistant", a: assistant.nouvelAssistant(), refus: false });
+    afficher();
+    haut();
+  },
+  multi: () => { etat.multiOuvert = !etat.multiOuvert; afficher(); },
+  "m-retirer": (o) => { etat.mensuelAutres = etat.mensuelAutres.filter((x) => x !== o); afficher(); },
+  semaine: (v) => { etat.semaine = Math.max(etat.semaine - jourSemaine(etat.semaine) + Number(v), etat.d.premier_jour); afficher(); },
+  jour: (v) => { etat.jourChoisi = v; afficher(); },
+  unite: (v) => { etat.unite = v; afficher(); },
+  date: (_, el) => {
+    const champ = el.querySelector("input");
+    try { champ.showPicker(); } catch { champ.focus(); }
+  },
+  trier: (v) => {
+    const [id, k] = v.split(":");
+    const t = etat.tri[id];
+    etat.tri[id] = { colonne: Number(k), sens: t?.colonne === Number(k) ? -t.sens : 1 };
+    afficher();
+  },
+};
+
+const champs = {
+  "a-puissance": (v) => { etat.a.puissance = Number(v); },
+  "a-jour": (v) => { etat.a.jour = v; },
+  "a-saison": (_, el) => { etat.a.saison = el.checked; afficher(); },
+  "a-inconnues": (_, el) => { etat.a.inconnues = el.checked; afficher(); },
+  "a-exemple": (v) => { assistant.appliquerExemple(etat.a, v); afficher(); },
+  "a-plage": (v, el) => {
+    const [cle, i, k] = el.dataset.valeur.split(":");
+    etat.a[cle][Number(i)][Number(k)] = v;
+    afficher();
+  },
+  "a-fichier": (_, el) => deposer(el.files[0]),
+  "offre-a": (v) => { etat.offreA = v; afficher(); },
+  "offre-b": (v) => { etat.offreB = v; afficher(); },
+  "p-choix": (v) => { etat.periode.choix = v; afficher(); },
+  "p-mois": (v) => { etat.periode.nbMois = Math.min(60, Math.max(1, Math.round(Number(v)) || 1)); afficher(); },
+  "p-annee": (v) => { etat.periode.annee = Number(v); afficher(); },
+  "p-du": (v) => { const n = deIso(v); if (n !== null) { etat.periode.du = n; afficher(); } },
+  "p-au": (v) => { const n = deIso(v); if (n !== null) { etat.periode.au = n; afficher(); } },
+  "m-offre": (v, el) => {
+    etat.mensuelAutres = el.checked ? [...etat.mensuelAutres, v] : etat.mensuelAutres.filter((o) => o !== v);
+    afficher();
+  },
+  "j-date": (v) => { const n = deIso(v); if (n !== null) { etat.semaine = Math.max(n - jourSemaine(n), etat.d.premier_jour); afficher(); } },
+  theme: (v) => { stockage.choisirTheme(v); appliquerTheme(); afficher(); },
+};
+
+app.addEventListener("click", (e) => {
+  const cible = e.target.closest("[data-action]");
+  if (!e.target.closest(".periode, .multi")) { // clic ailleurs : les petites fenêtres se ferment
+    if (etat.periode.ouverte || etat.multiOuvert) {
+      etat.periode.ouverte = false;
+      etat.multiOuvert = false;
+      if (!cible) afficher();
+    }
+  }
+  if (cible && !cible.disabled && actions[cible.dataset.action]) actions[cible.dataset.action](cible.dataset.valeur, cible);
+});
+
+app.addEventListener("keydown", (e) => {
+  const cible = e.target.closest('[role="button"][data-action]');
+  if (cible && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    actions[cible.dataset.action]?.(cible.dataset.valeur, cible);
+  }
+  if (e.key === "Escape" && (etat.periode.ouverte || etat.multiOuvert)) {
+    etat.periode.ouverte = false;
+    etat.multiOuvert = false;
+    afficher();
+  }
+});
+
+app.addEventListener("change", (e) => {
+  const el = e.target.closest("[data-champ]");
+  if (el && champs[el.dataset.champ]) champs[el.dataset.champ](el.value, el);
+});
+
+app.addEventListener("toggle", (e) => {
+  if (e.target.dataset?.depliant) etat.ouverts[e.target.dataset.depliant] = e.target.open;
+}, true);
+
+for (const type of ["dragenter", "dragover"]) {
+  app.addEventListener(type, (e) => {
+    const zone = e.target.closest("[data-depot]");
+    if (zone) { e.preventDefault(); zone.classList.add("survol"); }
+  });
+}
+app.addEventListener("dragleave", (e) => e.target.closest("[data-depot]")?.classList.remove("survol"));
+app.addEventListener("drop", (e) => {
+  if (e.target.closest("[data-depot]")) {
+    e.preventDefault();
+    deposer(e.dataTransfer.files[0]);
+  }
+});
+
+// --- Bulle d'information (survol, toucher, clavier) ---------------------------------------------------------
+
+const bulle = document.createElement("div");
+bulle.id = "bulle";
+bulle.setAttribute("role", "tooltip");
+document.body.append(bulle);
+
+function montrer(el, x, y) {
+  bulle.textContent = el.getAttribute("data-info");
+  bulle.classList.add("visible");
+  const l = bulle.offsetWidth, h = bulle.offsetHeight;
+  bulle.style.left = `${Math.min(Math.max(8, x + 14), innerWidth - l - 8)}px`;
+  bulle.style.top = `${y + 18 + h > innerHeight ? y - h - 12 : y + 18}px`;
+}
+const cacher = () => bulle.classList.remove("visible");
+
+document.addEventListener("pointermove", (e) => {
+  const el = e.target.closest?.("[data-info]");
+  if (el) montrer(el, e.clientX, e.clientY);
+  else cacher();
+});
+document.addEventListener("focusin", (e) => {
+  const el = e.target.closest?.("[data-info]");
+  if (el) {
+    const r = el.getBoundingClientRect();
+    montrer(el, r.left, r.bottom - 10);
+  }
+});
+document.addEventListener("focusout", cacher);
+addEventListener("scroll", cacher, { passive: true });
+
+let attente;
+addEventListener("resize", () => {
+  clearTimeout(attente);
+  attente = setTimeout(dessinerGraphiques, 120);
+});
+
+// --- Démarrage ----------------------------------------------------------------------------------------------
+
+appliquerTheme();
+const garde = stockage.lire();
+if (garde) {
+  etat.reglages = garde.reglages;
+  etat.points = garde.points;
+  etat.vue = "tableau";
+  const bas = puissanceInferieure(garde.reglages.puissance_kva);
+  donnees.prechargement(bas ? [garde.reglages.puissance_kva, bas] : [garde.reglages.puissance_kva]);
+} else {
+  donnees.prechargement();
+}
+afficher();

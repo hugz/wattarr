@@ -1,0 +1,14 @@
+{
+  "name": "wattarr",
+  "version": "0.3.0",
+  "description": "Wattarr : comparateur d'offres d'électricité à partir de la courbe du Linky, calcul dans le navigateur",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/",
+    "maj": "node outils/maj-donnees.mjs",
+    "serveur": "node outils/serveur.mjs --port 8080"
+  }
+}

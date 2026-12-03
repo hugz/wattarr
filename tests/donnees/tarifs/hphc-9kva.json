@@ -1,0 +1,97 @@
+{
+ "offre": "hphc",
+ "nom": "Tarif Bleu Heures creuses (tarif réglementé EDF)",
+ "puissance_kva": 9.0,
+ "periodes": [
+  {
+   "debut": "2022-02-01",
+   "fin": "2022-07-31",
+   "abonnement_an": 182.29,
+   "kwh": {
+    "hc": 0.147,
+    "hp": 0.1841
+   },
+   "source": "CRE, Option_HPHC.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2022-08-01",
+   "fin": "2023-01-31",
+   "abonnement_an": 182.9,
+   "kwh": {
+    "hc": 0.147,
+    "hp": 0.1841
+   },
+   "source": "CRE, Option_HPHC.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2023-02-01",
+   "fin": "2023-07-31",
+   "abonnement_an": 190.02,
+   "kwh": {
+    "hc": 0.1615,
+    "hp": 0.2228
+   },
+   "source": "CRE, Option_HPHC.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2023-08-01",
+   "fin": "2024-01-31",
+   "abonnement_an": 198.43,
+   "kwh": {
+    "hc": 0.1828,
+    "hp": 0.246
+   },
+   "source": "CRE, Option_HPHC.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2024-02-01",
+   "fin": "2025-01-31",
+   "abonnement_an": 200.33,
+   "kwh": {
+    "hc": 0.2068,
+    "hp": 0.27
+   },
+   "source": "CRE, Option_HPHC.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2025-02-01",
+   "fin": "2025-07-31",
+   "abonnement_an": 214.88,
+   "kwh": {
+    "hc": 0.1696,
+    "hp": 0.2146
+   },
+   "source": "CRE, Option_HPHC.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2025-08-01",
+   "fin": "2026-01-31",
+   "abonnement_an": 239.84,
+   "kwh": {
+    "hc": 0.1635,
+    "hp": 0.2081
+   },
+   "source": "CRE, Option_HPHC.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2026-02-01",
+   "fin": "2026-07-31",
+   "abonnement_an": 235.92,
+   "kwh": {
+    "hc": 0.1578,
+    "hp": 0.2065
+   },
+   "source": "CRE, Option_HPHC.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2026-08-01",
+   "fin": null,
+   "abonnement_an": 239.8379,
+   "kwh": {
+    "hc": 0.1589,
+    "hp": 0.2142
+   },
+   "source": "CRE, Option_HPHC.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  }
+ ]
+}

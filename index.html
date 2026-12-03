@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr" data-theme="sombre">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Protections du navigateur (l'hébergeur ne permet pas de les envoyer en en-têtes) : rien d'autre que ce site -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <title>Wattarr · comparateur d'offres d'électricité</title>
+    <meta name="description" content="Quelle offre d'électricité aurait coûté le moins avec votre consommation ? Déposez le fichier de votre compteur Linky (EDF ou Enedis) : le calcul est fait dans votre navigateur, vos données ne quittent pas votre ordinateur.">
+    <meta name="color-scheme" content="dark light">
+    <link rel="icon" href="assets/wattarr.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/wattarr-512.png" type="image/png">
+    <link rel="apple-touch-icon" href="assets/wattarr-512.png">
+    <link rel="preload" href="assets/police/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/wattarr.css">
+    <script src="app/theme.js"></script>
+    <script type="module" src="app/main.js"></script>
+    <link rel="modulepreload" href="app/assistant.js">
+    <link rel="modulepreload" href="app/calendriers.js">
+    <link rel="modulepreload" href="app/cartes.js">
+    <link rel="modulepreload" href="app/composants.js">
+    <link rel="modulepreload" href="app/donnees.js">
+    <link rel="modulepreload" href="app/format.js">
+    <link rel="modulepreload" href="app/graphiques.js">
+    <link rel="modulepreload" href="app/icones.js">
+    <link rel="modulepreload" href="app/jour.js">
+    <link rel="modulepreload" href="app/mensuel.js">
+    <link rel="modulepreload" href="app/reglages.js">
+    <link rel="modulepreload" href="app/stockage.js">
+    <link rel="modulepreload" href="app/synthese.js">
+    <link rel="modulepreload" href="app/tableau.js">
+    <link rel="modulepreload" href="app/tempo.js">
+    <link rel="modulepreload" href="moteur/calcul.js">
+    <link rel="modulepreload" href="moteur/calendrier.js">
+    <link rel="modulepreload" href="moteur/catalogue.js">
+    <link rel="modulepreload" href="moteur/conso.js">
+    <link rel="modulepreload" href="moteur/couts.js">
+    <link rel="modulepreload" href="moteur/formats/edf.js">
+    <link rel="modulepreload" href="moteur/formats/enedis.js">
+    <link rel="modulepreload" href="moteur/formats/index.js">
+    <link rel="modulepreload" href="moteur/journalier.js">
+    <link rel="modulepreload" href="moteur/indicateurs.js">
+    <link rel="modulepreload" href="moteur/offres.js">
+    <link rel="modulepreload" href="moteur/periodes.js">
+    <link rel="modulepreload" href="moteur/reglages.js">
+    <link rel="modulepreload" href="moteur/tarifs.js">
+    <link rel="modulepreload" href="moteur/temps.js">
+    <link rel="modulepreload" href="offres/base.js">
+    <link rel="modulepreload" href="offres/ejp.js">
+    <link rel="modulepreload" href="offres/hphc.js">
+    <link rel="modulepreload" href="offres/index.js">
+    <link rel="modulepreload" href="offres/tempo.js">
+    <link rel="modulepreload" href="offres/zen_estival.js">
+    <link rel="modulepreload" href="offres/zen_week_end_hc.js">
+    <link rel="modulepreload" href="offres/zen_week_end.js">
+    <link rel="modulepreload" href="offres/zen_week_end_plus_hc.js">
+    <link rel="modulepreload" href="offres/zen_week_end_plus.js">
+    <link rel="modulepreload" href="tarifs/ejp-jours.js">
+    <link rel="modulepreload" href="tarifs/ejp.js">
+    <link rel="modulepreload" href="tarifs/index.js">
+    <link rel="modulepreload" href="tarifs/zen_estival.js">
+    <link rel="modulepreload" href="tarifs/zen_week_end_hc.js">
+    <link rel="modulepreload" href="tarifs/zen_week_end.js">
+    <link rel="modulepreload" href="tarifs/zen_week_end_plus_hc.js">
+    <link rel="modulepreload" href="tarifs/zen_week_end_plus.js">
+  </head>
+  <body>
+    <main id="app"><noscript><p style="padding:2rem">Wattarr a besoin de JavaScript : tout le calcul se fait dans votre navigateur.</p></noscript></main>
+  </body>
+</html>

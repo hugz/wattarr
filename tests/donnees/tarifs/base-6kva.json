@@ -1,0 +1,88 @@
+{
+ "offre": "base",
+ "nom": "Tarif Bleu Base (tarif réglementé EDF)",
+ "puissance_kva": 6.0,
+ "periodes": [
+  {
+   "debut": "2022-02-01",
+   "fin": "2022-07-31",
+   "abonnement_an": 136.14,
+   "kwh": {
+    "base": 0.174
+   },
+   "source": "CRE, Option_Base.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2022-08-01",
+   "fin": "2023-01-31",
+   "abonnement_an": 136.85,
+   "kwh": {
+    "base": 0.174
+   },
+   "source": "CRE, Option_Base.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2023-02-01",
+   "fin": "2023-07-31",
+   "abonnement_an": 143.71,
+   "kwh": {
+    "base": 0.2062
+   },
+   "source": "CRE, Option_Base.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2023-08-01",
+   "fin": "2024-01-31",
+   "abonnement_an": 149.96,
+   "kwh": {
+    "base": 0.2276
+   },
+   "source": "CRE, Option_Base.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2024-02-01",
+   "fin": "2025-01-31",
+   "abonnement_an": 151.86,
+   "kwh": {
+    "base": 0.2516
+   },
+   "source": "CRE, Option_Base.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2025-02-01",
+   "fin": "2025-07-31",
+   "abonnement_an": 165.17,
+   "kwh": {
+    "base": 0.2016
+   },
+   "source": "CRE, Option_Base.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2025-08-01",
+   "fin": "2026-01-31",
+   "abonnement_an": 185.94,
+   "kwh": {
+    "base": 0.1952
+   },
+   "source": "CRE, Option_Base.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2026-02-01",
+   "fin": "2026-07-31",
+   "abonnement_an": 188.2,
+   "kwh": {
+    "base": 0.194
+   },
+   "source": "CRE, Option_Base.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  },
+  {
+   "debut": "2026-08-01",
+   "fin": null,
+   "abonnement_an": 190.81,
+   "kwh": {
+    "base": 0.2001
+   },
+   "source": "CRE, Option_Base.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  }
+ ]
+}

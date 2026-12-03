@@ -1,0 +1,67 @@
+# Wattarr sur GitHub Pages : tests, mise à jour des données publiques (tarifs de la CRE, couleurs Tempo, jours EJP),
+# publication du site. À chaque envoi sur main, toutes les 6 heures, ou à la demande (onglet Actions).
+#
+# Identifiants RTE (facultatifs, couleurs Tempo officielles) : secrets du dépôt CLIENT et SECRET
+# (Settings → Secrets and variables → Actions). Ils ne sont jamais copiés dans le site.
+# Réglage du dépôt, une fois : Settings → Pages → Source : « GitHub Actions ».
+# GitHub suspend les tâches planifiées d'un dépôt sans activité depuis 60 jours : un envoi ou un clic les relance.
+name: Publication
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 */6 * * *"   # toutes les 6 h (à la 17e minute : les heures pile sont chargées chez GitHub)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26.13.0"
+      - run: node --test tests/
+
+  publication:
+    needs: tests
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26.13.0"
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Le site (fichiers publiés seulement)
+        run: |
+          mkdir -p _site/donnees
+          cp -r index.html a-propos.html LICENSE app moteur offres tarifs css assets _site/
+      - name: Données déjà publiées (jours EJP passés, couleurs RTE gardées d'une fois sur l'autre)
+        run: |
+          for f in tempo.json ejp.json; do
+            curl -sfL "${{ steps.pages.outputs.base_url }}/donnees/$f" -o "_site/donnees/$f" || rm -f "_site/donnees/$f"
+          done
+      - name: Mise à jour des données publiques
+        env:
+          CLIENT: ${{ secrets.CLIENT }}
+          SECRET: ${{ secrets.SECRET }}
+        run: node outils/maj-donnees.mjs --donnees _site/donnees
+      - uses: actions/upload-pages-artifact@v3
+      - id: deploiement
+        uses: actions/deploy-pages@v4

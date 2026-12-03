@@ -1,0 +1,17 @@
+{
+ "offre": "hphc",
+ "nom": "Tarif Bleu Heures creuses (tarif réglementé EDF)",
+ "puissance_kva": 3.0,
+ "periodes": [
+  {
+   "debut": "2026-08-01",
+   "fin": null,
+   "abonnement_an": 145.763,
+   "kwh": {
+    "hc": 0.1589,
+    "hp": 0.2142
+   },
+   "source": "CRE, Option_HPHC.csv (https://www.data.gouv.fr/datasets/historique-des-tarifs-reglementes-de-vente-delectricite-pour-les-consommateurs-residentiels)"
+  }
+ ]
+}

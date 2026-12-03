@@ -1,0 +1,31 @@
+# Dépôt de Wattarr : le site (app/, moteur/, offres/, tarifs/, css/, assets/), ses outils, ses tests.
+# Les données d'un visiteur restent dans son navigateur ; les données publiques téléchargées (donnees/) ne sont
+# jamais ici.
+
+# Consignes pour Claude Code (règles du code, installation) : gardées en local, jamais publiées
+CLAUDE.md
+CLAUDE.local.md
+
+# Secrets : filet de sécurité
+secrets.env
+*.env
+.env*
+*.key
+*.token
+
+# Données publiques téléchargées (outils/maj-donnees.mjs) et fichiers de consommation : jamais dans git
+/donnees/
+*.zip
+/*.csv
+
+# Node
+node_modules/
+
+# Divers
+*.log
+*.tmp
+*.bak
+*~
+
+# Déploiement : le vrai docker-compose.yaml vit dans le dossier de la stack, pas ici
+docker-compose.yaml
