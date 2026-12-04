@@ -1,6 +1,7 @@
 // Petits morceaux d'interface en HTML, au style de Wattarr (css/wattarr.css). Chaque fonction rend du texte HTML ;
 // les actions passent par des attributs `data-action` (et `data-valeur`), traités par app/main.js.
 
+import { amj, annee, iso, jour, jourSemaine, joursDuMois, mois } from "../moteur/temps.js";
 import { esc } from "./format.js";
 import { icone } from "./icones.js";
 
@@ -72,12 +73,45 @@ export function chiffre(libelle, valeur) {
   return `<div class="chiffre"><span class="l">${esc(libelle)}</span><span class="v">${esc(valeur)}</span></div>`;
 }
 
-/** Champ de date affiché JJ/MM/AAAA quelle que soit la langue du navigateur ; un clic ouvre son calendrier.
- * `valeur`, `min`, `max` : « AAAA-MM-JJ ». */
-export function champDate(id, libelle, valeur, min, max, { aide = null } = {}) {
-  const texte = valeur.split("-").reverse().join("/");
-  return `<div class="champ">${libelleChamp(libelle, aide)}<span class="date" data-action="date" role="button" tabindex="0" aria-label="${esc(libelle)} : ${texte}">`
-    + `<span>${texte}</span>${icone("calendrier")}<input type="date" tabindex="-1" aria-hidden="true" value="${valeur}" min="${min}" max="${max}" data-champ="${id}"></span></div>`;
+const NOMS_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+/** Champ de date affiché JJ/MM/AAAA, avec son propre calendrier (le calendrier natif des navigateurs se comporte
+ * différemment d'un navigateur à l'autre et n'est pas toujours en français). `valeur`, `min`, `max` : jours
+ * (moteur/temps.js). `ouvert` : {id, a, m} si un calendrier est ouvert (mois affiché). `semaine` : la semaine
+ * entière du jour choisi est mise en évidence. Le jour cliqué part en action « cal-jour » (id|AAAA-MM-JJ). */
+export function champDate(id, libelle, valeur, min, max, { aide = null, ouvert = null, semaine = false } = {}) {
+  const texte = iso(valeur).split("-").reverse().join("/");
+  const estOuvert = ouvert?.id === id;
+  return `<div class="champ champ-date">${libelleChamp(libelle, aide)}`
+    + `<button type="button" class="date" data-action="cal-ouvrir" data-valeur="${id}|${iso(valeur)}" aria-haspopup="dialog" aria-expanded="${estOuvert}">`
+    + `<span>${texte}</span>${icone("calendrier")}</button>`
+    + (estOuvert ? calendrier(id, valeur, min, max, ouvert, semaine) : "") + "</div>";
+}
+
+function calendrier(id, valeur, min, max, { a, m }, semaine) {
+  const premier = jour(a, m, 1);
+  const debut = premier - jourSemaine(premier); // lundi de la première ligne
+  const fin = jour(a, m, joursDuMois(a, m));
+  const lignes = Math.ceil((fin - debut + 1) / 7);
+  const lundiChoisi = valeur - jourSemaine(valeur);
+  const cases = [];
+  for (let n = debut; n < debut + lignes * 7; n++) {
+    const classes = [mois(n) !== m ? "autre" : "", n === valeur ? "choisi" : "",
+      semaine && n >= lundiChoisi && n < lundiChoisi + 7 ? "dans-semaine" : "", jourSemaine(n) >= 5 ? "we" : ""].filter(Boolean).join(" ");
+    const hors = n < min || n > max;
+    cases.push(`<button type="button" class="${classes}" data-action="cal-jour" data-valeur="${id}|${iso(n)}"${hors ? " disabled" : ""}`
+      + ` aria-label="${amj(n).j} ${NOMS_MOIS[mois(n) - 1]} ${annee(n)}">${amj(n).j}</button>`);
+  }
+  const aMin = annee(min), aMax = annee(max);
+  const annees = [];
+  for (let x = aMin; x <= aMax; x++) annees.push(x);
+  const precedent = jour(a, m, 1) - 1 >= min, suivant = fin + 1 <= max;
+  return `<div class="calendrier" role="dialog" aria-label="Calendrier">`
+    + `<div class="cal-tete">${bouton("", "cal-mois", { valeur: -1, ico: "gauche", titre: "Mois précédent", inactif: !precedent, classe: "cal-fleche" })}`
+    + `<span class="select"><select data-champ="cal-mois" aria-label="Mois">${NOMS_MOIS.map((nm, k) => `<option value="${k + 1}"${k + 1 === m ? " selected" : ""}>${nm}</option>`).join("")}</select>${icone("bas", "chevron")}</span>`
+    + `<span class="select"><select data-champ="cal-annee" aria-label="Année">${annees.map((x) => `<option${x === a ? " selected" : ""}>${x}</option>`).join("")}</select>${icone("bas", "chevron")}</span>`
+    + `${bouton("", "cal-mois", { valeur: 1, ico: "droite", titre: "Mois suivant", inactif: !suivant, classe: "cal-fleche" })}</div>`
+    + `<div class="cal-grille">${["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."].map((j) => `<span>${j}</span>`).join("")}${cases.join("")}</div></div>`;
 }
 
 export function legende(html) {

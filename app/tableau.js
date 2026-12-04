@@ -53,8 +53,8 @@ function fenetrePeriode(p, d) {
     detail = liste("p-annee", "Année", a.map((x) => [x, x]), p.annee ?? a[Math.min(1, a.length - 1)]);
   } else if (p.choix === "libre") {
     const [du, au] = bornes(p, d);
-    detail = champDate("p-du", "Du", iso(du), iso(d.premier_jour), iso(d.dernier_jour))
-      + champDate("p-au", "Au", iso(au), iso(d.premier_jour), iso(d.dernier_jour));
+    detail = champDate("p-du", "Du", du, d.premier_jour, d.dernier_jour, { ouvert: p.calendrier })
+      + champDate("p-au", "Au", au, d.premier_jour, d.dernier_jour, { ouvert: p.calendrier });
   }
   return `<div class="fenetre" data-fenetre="periode">${radios("p-choix", "Période", PERIODES, p.choix)}${detail}</div>`;
 }
@@ -80,7 +80,7 @@ export function entete(etat, d, a) {
   return `<header class="entete">${marque(sousTitre.filter(Boolean))}
     <div class="reglages-entete">
       <div class="periode">${bouton(`${f.esc(libellePeriode(p, d))} ${icone(p.ouverte ? "haut" : "bas")}`, "periode", { ico: "calendrier", titre: null })}
-        ${p.ouverte ? fenetrePeriode(p, d) : ""}</div>
+        ${p.ouverte ? fenetrePeriode({ ...p, calendrier: etat.calendrier }, d) : ""}</div>
       ${liste("offre-a", "Comparer", a.offres.map((o) => [o, nom(o)]), etat.offreA)}
       ${bouton("", "inverser", { ico: "inverser", titre: "Inverser les deux offres", classe: "carre" })}
       ${liste("offre-b", "face à", autres.map((o) => [o, nom(o)]), etat.offreB)}

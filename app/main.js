@@ -2,7 +2,7 @@
 // navigateur : le fichier déposé n'est envoyé nulle part.
 
 import { analyser, charger, puissanceInferieure } from "../moteur/calcul.js";
-import { deIso, jourSemaine } from "../moteur/temps.js";
+import { amj, deIso, jourSemaine } from "../moteur/temps.js";
 import * as assistant from "./assistant.js";
 import { ajusterMois } from "./cartes.js";
 import { alerte, bouton } from "./composants.js";
@@ -25,7 +25,7 @@ const etat = {
   vue: "assistant", a: assistant.nouvelAssistant(), reglages: null, points: null, refus: false, exemple: false,
   periode: { choix: "365", nbMois: 3, annee: null, du: null, au: null, ouverte: false },
   offreA: null, offreB: null, onglet: "synthese", mensuelAutres: [], multiOuvert: false,
-  semaine: null, jourChoisi: null, unite: "€", tri: {}, ouverts: {},
+  semaine: null, jourChoisi: null, unite: "€", tri: {}, ouverts: {}, calendrier: null,
   d: null, communes: null, analyses: new Map(), graphiques: new Map(), erreur: null,
 };
 
@@ -110,13 +110,24 @@ function dessinerGraphiques() {
   ajusterMois(app);
 }
 
+/** Sélecteur qui retrouve l'élément qui a le focus après un nouvel affichage (sinon le clavier perd sa place). */
+function reperer(el) {
+  if (!el || !app.contains(el)) return null;
+  const v = (x) => CSS.escape(x);
+  if (el.dataset.action) return `[data-action="${v(el.dataset.action)}"]` + (el.dataset.valeur !== undefined ? `[data-valeur="${v(el.dataset.valeur)}"]` : "");
+  if (el.dataset.champ) return `[data-champ="${v(el.dataset.champ)}"]` + (el.type === "radio" || el.type === "checkbox" ? `[value="${v(el.value)}"]` : "");
+  return null;
+}
+
 function afficher() {
+  const focus = reperer(document.activeElement);
   etat.graphiques.clear();
   app.innerHTML = `<div class="vue">${etat.vue === "assistant" ? assistant.vueAssistant(etat.a, etat.points !== null) : vueTableau()}</div>${PIED}`;
   for (const det of app.querySelectorAll("details[data-depliant]")) {
     if (etat.ouverts[det.dataset.depliant]) det.open = true;
   }
   dessinerGraphiques();
+  if (focus) app.querySelector(focus)?.focus({ preventScroll: true });
 }
 
 // --- Actions ------------------------------------------------------------------------------------------------
@@ -174,8 +185,8 @@ const actions = {
   "a-terminer": terminer,
   exemple: essayerExemple,
   "quitter-exemple": quitterExemple,
-  onglet: (v) => { etat.onglet = v; etat.periode.ouverte = false; afficher(); },
-  periode: () => { etat.periode.ouverte = !etat.periode.ouverte; afficher(); },
+  onglet: (v) => { etat.onglet = v; etat.periode.ouverte = false; etat.calendrier = null; afficher(); },
+  periode: () => { etat.periode.ouverte = !etat.periode.ouverte; etat.calendrier = null; afficher(); },
   inverser: () => { [etat.offreA, etat.offreB] = [etat.offreB, etat.offreA]; afficher(); },
   modifier: () => { etat.a = assistant.nouvelAssistant(etat.reglages); etat.vue = "assistant"; afficher(); haut(); },
   effacer: () => {
@@ -189,9 +200,23 @@ const actions = {
   semaine: (v) => { etat.semaine = Math.max(etat.semaine - jourSemaine(etat.semaine) + Number(v), etat.d.premier_jour); afficher(); },
   jour: (v) => { etat.jourChoisi = v; afficher(); },
   unite: (v) => { etat.unite = v; afficher(); },
-  date: (_, el) => {
-    const champ = el.querySelector("input");
-    try { champ.showPicker(); } catch { champ.focus(); }
+  "cal-ouvrir": (v) => {
+    const [id, j] = v.split("|");
+    const { a, m } = amj(deIso(j));
+    etat.calendrier = etat.calendrier?.id === id ? null : { id, a, m };
+    afficher();
+    app.querySelector(".calendrier .choisi, .calendrier .cal-grille button:not(:disabled)")?.focus({ preventScroll: true });
+  },
+  "cal-mois": (v) => {
+    const c = etat.calendrier;
+    const total = c.a * 12 + c.m - 1 + Number(v);
+    etat.calendrier = { ...c, a: Math.floor(total / 12), m: (total % 12) + 1 };
+    afficher();
+  },
+  "cal-jour": (v) => {
+    const [id, j] = v.split("|");
+    etat.calendrier = null;
+    champs[id](j);
   },
   trier: (v) => {
     const [id, k] = v.split(":");
@@ -224,12 +249,18 @@ const champs = {
     etat.mensuelAutres = el.checked ? [...etat.mensuelAutres, v] : etat.mensuelAutres.filter((o) => o !== v);
     afficher();
   },
+  "cal-mois": (v) => { etat.calendrier = { ...etat.calendrier, m: Number(v) }; afficher(); },
+  "cal-annee": (v) => { etat.calendrier = { ...etat.calendrier, a: Number(v) }; afficher(); },
   "j-date": (v) => { const n = deIso(v); if (n !== null) { etat.semaine = Math.max(n - jourSemaine(n), etat.d.premier_jour); afficher(); } },
   theme: (v) => { stockage.choisirTheme(v); appliquerTheme(); afficher(); },
 };
 
 app.addEventListener("click", (e) => {
   const cible = e.target.closest("[data-action]");
+  if (etat.calendrier && !e.target.closest(".champ-date")) { // clic hors du calendrier : il se ferme
+    etat.calendrier = null;
+    if (!cible) afficher();
+  }
   if (!e.target.closest(".periode, .multi")) { // clic ailleurs : les petites fenêtres se ferment
     if (etat.periode.ouverte || etat.multiOuvert) {
       etat.periode.ouverte = false;
@@ -240,11 +271,16 @@ app.addEventListener("click", (e) => {
   if (cible && !cible.disabled && actions[cible.dataset.action]) actions[cible.dataset.action](cible.dataset.valeur, cible);
 });
 
-app.addEventListener("keydown", (e) => {
-  const cible = e.target.closest('[role="button"][data-action]');
+document.addEventListener("keydown", (e) => {
+  const cible = e.target.closest?.('[role="button"][data-action]');
   if (cible && (e.key === "Enter" || e.key === " ")) {
     e.preventDefault();
     actions[cible.dataset.action]?.(cible.dataset.valeur, cible);
+  }
+  if (e.key === "Escape" && etat.calendrier) {
+    etat.calendrier = null;
+    afficher();
+    return;
   }
   if (e.key === "Escape" && (etat.periode.ouverte || etat.multiOuvert)) {
     etat.periode.ouverte = false;

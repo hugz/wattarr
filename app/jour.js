@@ -113,7 +113,7 @@ export function ongletJour(etat, d, offre, face, graphique) {
   const abonnementSemaine = avecDonnees.reduce((s, j) => s + j.abonnement, 0);
   return `<div class="semaine">
       ${bouton("", "semaine", { valeur: -7, ico: "gauche", titre: "Semaine précédente", inactif: lundi <= premier, classe: "carre" })}
-      ${champDate("j-date", "Semaine du", iso(lundi), iso(premier), iso(dernier), { aide: "Choisir n'importe quel jour : la semaine qui le contient s'affiche (du lundi au dimanche)." })}
+      ${champDate("j-date", "Semaine du", Math.max(lundi, premier), premier, dernier, { ouvert: etat.calendrier, semaine: true, aide: "Choisir n'importe quel jour : la semaine qui le contient s'affiche (du lundi au dimanche)." })}
       ${bouton("", "semaine", { valeur: 7, ico: "droite", titre: dimanche < dernier ? "Semaine suivante" : `Pas de données après le ${f.date(dernier)}`, inactif: dimanche >= dernier, classe: "carre" })}
     </div>
     ${dimanche >= dernier ? `<p class="legende" style="text-align:center">Dernière semaine du fichier : mesures jusqu'au ${f.dateLongue(dernier)} (elles sont publiées avec un ou deux jours de retard).</p>` : ""}

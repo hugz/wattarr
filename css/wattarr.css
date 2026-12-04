@@ -83,11 +83,32 @@ select, input[type="date"], input[type="time"], input[type="number"] {
 input[type="date"], input[type="time"], input[type="number"] { padding: 0 .6rem; }
 select:hover, input:hover { border-color: var(--doux); }
 .select .chevron { position: absolute; right: .55rem; top: 50%; translate: 0 -50%; pointer-events: none; color: var(--doux); }
-.date { position: relative; display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 40px;
-  padding: 0 .6rem; border-radius: 8px; border: 1px solid var(--champ-bord); background: var(--champ); cursor: pointer; font-size: .95rem; }
+.champ-date { position: relative; }
+.date { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; min-height: 40px;
+  padding: 0 .6rem; border-radius: 8px; border: 1px solid var(--champ-bord); background: var(--champ); color: var(--texte);
+  font: inherit; font-size: .95rem; cursor: pointer; }
 .date:hover { border-color: var(--doux); }
 .date .icone { color: var(--doux); }
-.date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; padding: 0; min-height: 0; }
+/* Calendrier : toutes les tailles explicites (colonnes bornées, cases de hauteur fixe), pour un rendu identique dans
+   tous les navigateurs (Firefox étirait les cases carrées calculées d'après leur largeur) */
+.calendrier { position: absolute; z-index: 120; top: calc(100% + 6px); left: 0; box-sizing: border-box; width: 19rem;
+  max-width: calc(100vw - 2rem); padding: .8rem; border-radius: 10px; background: var(--fond); border: 1px solid var(--champ-bord);
+  box-shadow: var(--ombre); display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; overflow: hidden; }
+.cal-tete { display: grid; grid-template-columns: 2.2rem minmax(0, 1.4fr) minmax(0, 1fr) 2.2rem; gap: .35rem; align-items: center; }
+.cal-tete .select { min-width: 0; }
+.cal-tete select { min-height: 34px; width: 100%; min-width: 0; font-size: .9rem; padding-right: 1.8rem; }
+.cal-fleche { min-height: 34px; padding: 0; }
+.cal-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.cal-grille span { font-size: .75rem; color: var(--doux); padding-bottom: .2rem; }
+.cal-grille button { height: 2.3rem; min-width: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--texte); font: inherit;
+  font-size: .9rem; cursor: pointer; }
+.cal-grille button.we { color: var(--doux); }
+.cal-grille button.autre { opacity: .4; }
+.cal-grille button.dans-semaine { background: color-mix(in srgb, var(--primaire) 18%, transparent); }
+.cal-grille button.choisi { background: var(--primaire); color: #fff; }
+.cal-grille button:hover:not(:disabled) { outline: 1px solid var(--primaire); }
+.cal-grille button:disabled { opacity: .2; cursor: not-allowed; }
+.periode .fenetre { overflow: visible; }
 .aide { display: inline-flex; color: var(--doux); cursor: help; border-radius: 50%; }
 .aide .icone { width: 1.05rem; height: 1.05rem; }
 .case, .interrupteur { display: flex; align-items: center; gap: .6rem; cursor: pointer; font-size: .95rem; }
