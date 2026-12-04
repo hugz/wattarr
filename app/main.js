@@ -189,7 +189,10 @@ function terminer() {
   const reglages = { puissance_kva: Number(etat.a.puissance), heures_creuses: hc, jour_choisi: etat.a.jour };
   const points = etat.a.fichier && !etat.a.fichier.erreur ? etat.a.fichier.points : etat.points;
   etat.refus = !stockage.ecrire(reglages, points);
-  Object.assign(etat, { reglages, points, d: null, vue: "tableau", a: assistant.nouvelAssistant(), semaine: null, jourChoisi: null, exemple: false });
+  // toujours vers la Synthèse, quel que soit l'onglet ouvert avant de modifier les réglages
+  Object.assign(etat, { reglages, points, d: null, vue: "tableau", onglet: "synthese", a: assistant.nouvelAssistant(), semaine: null,
+    jourChoisi: null, exemple: false, calendrier: null });
+  etat.periode.ouverte = false;
   afficher();
   haut();
 }
