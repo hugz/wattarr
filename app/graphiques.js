@@ -162,3 +162,30 @@ export function semaine(largeur, { jours, choisi, titreY, avecDessous, couleurTe
   return `<svg class="graphique" width="${largeur}" height="${hauteur}" viewBox="0 0 ${largeur} ${hauteur}" role="img">`
     + `${axeY(g, y, largeur, titreY, zone + 18)}${zero}${corps}</svg>`;
 }
+
+/** Les écarts de la comparaison N / N-1 : une paire de barres verticales par grandeur (N-1 en gris, N en couleur),
+ * chaque paire à sa propre échelle (kWh et € ne se comparent pas), l'écart en % dessous.
+ * groupes : [{titre, n1, n, couleur, ecart (fraction ou null), infos: [N-1, N]}]. */
+export function paires(largeur, groupes) {
+  const hauteur = 190, haut = 26, zone = 118;
+  const pas = largeur / groupes.length;
+  const lb = Math.min(46, pas * 0.26);
+  let corps = "";
+  groupes.forEach((g, i) => {
+    const max = Math.max(g.n1, g.n) || 1;
+    const centre = pas * (i + 0.5);
+    [[g.n1, "#8c8c8c", g.infos[0], "N-1"], [g.n, g.couleur, g.infos[1], "N"]].forEach(([v, c, info, lib], k) => {
+      const h = (v / max) * zone;
+      const x = centre + (k ? 4 : -4 - lb);
+      corps += barre(x, haut + zone - h, lb, h, 4, true, `fill="${c}" data-info="${esc(info)}"`);
+      corps += `<text x="${(x + lb / 2).toFixed(1)}" y="${haut + zone + 15}" text-anchor="middle" font-size="11" class="axe-texte">${lib}</text>`;
+    });
+    corps += `<text x="${centre.toFixed(1)}" y="14" text-anchor="middle" font-size="12" font-weight="600">${esc(g.titre)}</text>`;
+    const e = g.ecart;
+    const couleur = e === null || Math.abs(e) < 0.0005 ? "currentColor" : e < 0 ? GAIN : PERTE;
+    const texte = e === null ? "—" : `${e < -0.0005 ? "−" : e > 0.0005 ? "+" : ""}${nombre(Math.abs(e) * 100, 1)}\u00a0%`;
+    corps += `<text x="${centre.toFixed(1)}" y="${hauteur - 8}" text-anchor="middle" font-size="15" font-weight="700" fill="${couleur}">${texte}</text>`;
+  });
+  const sol = `<line class="zero" x1="0" x2="${largeur}" y1="${haut + zone}" y2="${haut + zone}"/>`;
+  return `<svg class="graphique" width="${largeur}" height="${hauteur}" viewBox="0 0 ${largeur} ${hauteur}" role="img" aria-label="Écarts N face à N-1">${sol}${corps}</svg>`;
+}

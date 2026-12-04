@@ -13,7 +13,7 @@ import { icone } from "./icones.js";
 export const SEUIL_COUVERTURE = 0.95;
 export const ONGLETS = [
   ["synthese", "Synthèse", "synthese"], ["mensuel", "Évolution mensuelle", "mensuel"], ["jour", "Jour par jour", "jour"],
-  ["tempo", "Tempo (simulation)", "calendrier"], ["reglages", "Réglages", "reglages"],
+  ["tempo", "Tempo (simulation)", "calendrier"], ["annuel", "Comparaison N vs N-1", "annuel"], ["reglages", "Réglages", "reglages"],
 ];
 export const PERIODES = [["365", "365 derniers jours"], ["mois", "Derniers mois"], ["annee-en-cours", "Année en cours"],
   ["annee", "Année civile"], ["libre", "Dates libres"]];

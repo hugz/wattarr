@@ -262,6 +262,28 @@ select:hover, input:hover { border-color: var(--doux); }
 .en-large { grid-column: 1 / -1; }
 .en-carte.en-conso { border: 1px solid var(--bleu); border-top: 4px solid var(--bleu); }
 .en-conso .en-montant { color: var(--bleu); }
+.en-montant.en-ecart { font-size: 2rem; margin-top: -4px; }
+.en-cartes.trois { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.en-phrase .aide { vertical-align: -.15em; }
+.periode-comparee { border: 1px solid var(--bord-carte); border-radius: 12px; padding: 14px 18px; background: var(--panneau);
+  display: grid; gap: 12px; }
+.pc-titre { font-size: .95rem; font-weight: 600; color: var(--doux); letter-spacing: .02em; }
+.pc-choix { display: flex; flex-wrap: wrap; gap: 6px; }
+.pc-choix button { min-height: 34px; padding: 2px 14px; border-radius: 999px; border: 1px solid var(--champ-bord); background: var(--bouton);
+  color: var(--texte); font: inherit; font-size: .9rem; cursor: pointer; }
+.pc-choix button:hover { border-color: var(--primaire); }
+.pc-choix button.choisi { background: var(--primaire); border-color: var(--primaire); color: #fff; }
+.pc-periodes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 1.25rem; }
+.pc-periodes div { display: flex; align-items: baseline; gap: 10px; }
+.pc-periodes b { font-size: .85rem; font-weight: 700; padding: 1px 8px; border-radius: 6px; }
+.pc-n b { background: #4da3ff; color: #0b1a2c; }
+.pc-n1 b { background: #8c8c8c; color: #1a1a1a; }
+.pc-face { font-size: .9rem; color: var(--doux); }
+.periode-comparee .legende { margin: 0; }
+.choix-unite { display: flex; align-items: end; gap: .6rem; flex-wrap: wrap; }
+.choix-unite .champ { min-width: 11rem; }
+.graphique .axe-texte { fill: var(--doux); }
+.en-montant.en-ecart small { font-size: 1.3rem; }
 .en-secondaires { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .en-secondaires div { display: grid; gap: 2px; }
 .en-secondaires .l { font-size: .85rem; color: var(--doux); }
@@ -302,7 +324,8 @@ select:hover, input:hover { border-color: var(--doux); }
 
 /* ---------- Graphiques (SVG) et tableaux ---------- */
 .graphique { width: 100%; display: block; overflow: visible; font-size: 11px; }
-.graphique text { fill: var(--texte); }
+/* textes sans couleur propre (attribut fill : écarts en vert ou rouge, montant du jour choisi…) */
+.graphique text:not([fill]) { fill: var(--texte); }
 .graphique .axe text { fill: var(--doux); }
 .graphique .grille { stroke: var(--grille); }
 .graphique .zero { stroke: var(--pale); }
@@ -320,6 +343,8 @@ table.tableau { border-collapse: collapse; width: 100%; font-size: .875rem; }
 .tableau th:last-child, .tableau td:last-child { border-right: 0; }
 .tableau th { background: var(--piste); color: var(--doux); font-weight: 400; cursor: pointer; user-select: none; text-align: left; }
 .tableau th:hover { color: var(--texte); }
+.tableau tr.groupes th { text-align: center; cursor: default; color: var(--texte); font-weight: 600; }
+.tableau tr.groupes th:empty { background: var(--piste); }
 .tableau td.min { background: color-mix(in srgb, #2fb760 20%, transparent); font-weight: 700; }
 .tableau td.vert { color: #2fb760; } .tableau td.rouge { color: #f0565c; }
 .rangee { display: grid; gap: 1rem; }
@@ -379,6 +404,8 @@ table.tableau { border-collapse: collapse; width: 100%; font-size: .875rem; }
   .en-carte { padding: 16px; }
   .en-montant { font-size: 2.6rem; gap: 2px 12px; }
   .en-montant small { font-size: 1.4rem; }
+  .en-montant.en-ecart { font-size: 1.6rem; }
+  .en-montant.en-ecart small { font-size: 1.1rem; }
   .en-phrase { font-size: 1rem; }
   .en-ligne { grid-template-columns: 6.2em 1fr 5.8em; gap: 8px; font-size: .9rem; }
   .en-secondaires { grid-template-columns: repeat(2, minmax(0, 1fr)); }

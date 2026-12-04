@@ -98,6 +98,8 @@ Tout se modifie ensuite depuis l'onglet *Réglages*.
 - *Évolution mensuelle* : le coût de chaque offre mois par mois, et l'écart entre les deux offres comparées.
 - *Jour par jour* : une semaine, le coût de chaque jour ; un clic sur un jour donne son détail heure par heure.
 - *Tempo (simulation)* : jours de chaque couleur, coût des jours rouges.
+- *Comparaison N vs N-1* : une période face aux mêmes dates un an plus tôt (consommation et coût), sur la période
+  ou mois par mois.
 
 ## Couleurs Tempo officielles (facultatif)
 

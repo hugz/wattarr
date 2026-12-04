@@ -12,8 +12,9 @@ import { moisLibelles } from "./synthese.js";
 /** Libellé de mois sur plusieurs lignes : « août », « 2026 », « (partiel) ». */
 const lignesMois = (libelle) => libelle.split(" ");
 
-/** Tableau triable : colonnes [{titre, valeurs, format, classe(v, ligne)}] ; tri = {colonne, sens}. */
-export function tableau(id, colonnes, nbLignes, tri) {
+/** Tableau triable : colonnes [{titre, valeurs, format, classe(v, ligne)}] ; tri = {colonne, sens} ; groupes
+ * (facultatif) : [[titre, nombre de colonnes], …], une ligne de titres regroupés au-dessus. */
+export function tableau(id, colonnes, nbLignes, tri, groupes = null) {
   const ordre = [...Array(nbLignes).keys()];
   if (tri && tri.colonne !== undefined && colonnes[tri.colonne]) {
     const v = colonnes[tri.colonne].cle ?? colonnes[tri.colonne].valeurs;
@@ -26,7 +27,8 @@ export function tableau(id, colonnes, nbLignes, tri) {
     const classe = c.classe ? c.classe(v, i) : "";
     return `<td${classe ? ` class="${classe}"` : ""}>${c.format ? c.format(v) : f.esc(v)}</td>`;
   }).join("")}</tr>`).join("");
-  return `<div class="tableau-defile"><table class="tableau"><thead><tr>${tetes}</tr></thead><tbody>${lignes}</tbody></table></div>`;
+  const ligneGroupes = groupes ? `<tr class="groupes">${groupes.map(([t, n]) => `<th colspan="${n}" scope="colgroup">${f.esc(t)}</th>`).join("")}</tr>` : "";
+  return `<div class="tableau-defile"><table class="tableau"><thead>${ligneGroupes}<tr>${tetes}</tr></thead><tbody>${lignes}</tbody></table></div>`;
 }
 
 function multi(etat, autres) {

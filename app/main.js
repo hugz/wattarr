@@ -2,7 +2,7 @@
 // navigateur : le fichier déposé n'est envoyé nulle part.
 
 import { analyser, charger, puissanceInferieure } from "../moteur/calcul.js";
-import { amj, deIso, jourSemaine } from "../moteur/temps.js";
+import { amj, deIso, jourSemaine, moinsMois } from "../moteur/temps.js";
 import * as assistant from "./assistant.js";
 import { ajusterMois } from "./cartes.js";
 import { alerte, bouton } from "./composants.js";
@@ -16,6 +16,8 @@ import * as stockage from "./stockage.js";
 import { ongletSynthese } from "./synthese.js";
 import * as tableau from "./tableau.js";
 import { ongletTempo } from "./tempo.js";
+import { ongletAnnuel } from "./annuel.js";
+import { unAnPlusTot } from "../moteur/periodes.js";
 
 const app = document.getElementById("app");
 const PIED = '<footer class="pied"><a href="a-propos.html">À propos</a> · Vos données ne quittent pas votre ordinateur · '
@@ -25,7 +27,7 @@ const etat = {
   vue: "assistant", a: assistant.nouvelAssistant(), reglages: null, points: null, refus: false, exemple: false,
   periode: { choix: "365", nbMois: 3, annee: null, du: null, au: null, ouverte: false },
   offreA: null, offreB: null, onglet: "synthese", mensuelAutres: [], multiOuvert: false,
-  semaine: null, jourChoisi: null, unite: "€", tri: {}, ouverts: {}, calendrier: null,
+  semaine: null, jourChoisi: null, unite: "€", tri: {}, ouverts: {}, calendrier: null, vueAnnuel: "mois", uniteAnnuel: "kWh",
   d: null, communes: null, analyses: new Map(), graphiques: new Map(), erreur: null,
 };
 
@@ -93,6 +95,20 @@ function vueTableau() {
   if (etat.onglet === "mensuel") contenu = ongletMensuel(etat, a, oa, ob, graphique);
   else if (etat.onglet === "jour") contenu = ongletJour(etat, d, oa, ob, graphique);
   else if (etat.onglet === "tempo") contenu = ongletTempo(etat, a, graphique);
+  else if (etat.onglet === "annuel") {
+    // N-1 = mêmes dates un an plus tôt. Si elle commence avant le fichier, N commence un an après le début du fichier :
+    // les deux années comparent alors les mêmes jours.
+    let aN = a, n1 = unAnPlusTot([a.debut, a.fin]), a1 = null, raccourcie = false;
+    if (n1[1] >= d.premier_jour) {
+      if (n1[0] < d.premier_jour) {
+        aN = analyse(moinsMois(d.premier_jour, -12), a.fin);
+        n1 = unAnPlusTot([aN.debut, aN.fin]);
+        raccourcie = true;
+      }
+      a1 = aN.offres.length ? analyse(n1[0], n1[1]) : null;
+    }
+    contenu = ongletAnnuel(etat, d, aN, a1, n1, aN.offres.includes(oa) ? oa : aN.offres[0], graphique, raccourcie ? a.debut : null);
+  }
   else if (etat.onglet === "reglages") contenu = ongletReglages(etat, d, a, oa, etat.communes, stockage.theme());
   else contenu = ongletSynthese(a, d, oa, ob);
   const bandeau = etat.exemple ? alerte("info", `<b>Exemple</b> : la consommation réelle d'un foyer (${exemple.DESCRIPTION}), `
@@ -200,6 +216,19 @@ const actions = {
   semaine: (v) => { etat.semaine = Math.max(etat.semaine - jourSemaine(etat.semaine) + Number(v), etat.d.premier_jour); afficher(); },
   jour: (v) => { etat.jourChoisi = v; afficher(); },
   unite: (v) => { etat.unite = v; afficher(); },
+  "vue-annuel": (v) => { etat.vueAnnuel = v; afficher(); },
+  "p-rapide": (v) => {
+    if (v === "autres") { // le choix de période habituel, en haut
+      etat.periode.ouverte = true;
+      afficher();
+      haut();
+      return;
+    }
+    if (v === "365") etat.periode.choix = "365";
+    else Object.assign(etat.periode, { choix: "annee", annee: Number(v.split(":")[1]) });
+    afficher();
+  },
+  "unite-annuel": (v) => { etat.uniteAnnuel = v; afficher(); },
   "cal-ouvrir": (v) => {
     const [id, j] = v.split("|");
     const { a, m } = amj(deIso(j));
@@ -239,6 +268,7 @@ const champs = {
   },
   "a-fichier": (_, el) => deposer(el.files[0]),
   "offre-a": (v) => { etat.offreA = v; afficher(); },
+  "offre-annuel": (v) => { etat.offreA = v; afficher(); },
   "offre-b": (v) => { etat.offreB = v; afficher(); },
   "p-choix": (v) => { etat.periode.choix = v; afficher(); },
   "p-mois": (v) => { etat.periode.nbMois = Math.min(60, Math.max(1, Math.round(Number(v)) || 1)); afficher(); },

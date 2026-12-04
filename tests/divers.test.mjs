@@ -166,3 +166,16 @@ test("l'exemple de l'étape 3 : un fichier EDF lisible, sans renseignement perso
   assert.ok(texte.split(/\r?\n/).every((l) => !l.trim() || /^(\d{2}\/\d{2}\/\d{4};;|\d{2}:\d{2}:\d{2};\d+;Réelle|R.capitulatif|Date et heure de rel.ve)/.test(l)),
     "seulement l'en-tête d'EDF et des mesures");
 });
+
+test("comparaison annuelle : même période un an plus tôt, consommation de chaque mois", async () => {
+  const { unAnPlusTot } = await import("../moteur/periodes.js");
+  const { consommationParMois, energie } = await import("../moteur/indicateurs.js");
+  const { heuresDeLaCourbe } = await import("../moteur/conso.js");
+  assert.deepEqual(unAnPlusTot([jour(2025, 12, 1), jour(2026, 11, 30)]).map(iso), ["2024-12-01", "2025-11-30"]);
+  assert.deepEqual(unAnPlusTot([jour(2028, 2, 29), jour(2028, 3, 31)]).map(iso), ["2027-02-28", "2027-03-31"]);
+  const heures = heuresDeLaCourbe(lire(decoder(edfCsv(jour(2026, 1, 30), 4))).points);
+  const parMois = consommationParMois(heures, jour(2026, 1, 30), jour(2026, 2, 2));
+  assert.deepEqual([...parMois.keys()], ["2026-01", "2026-02"]);
+  const total = [...parMois.values()].reduce((s, x) => s + x, 0);
+  assert.ok(Math.abs(total - energie(heures, jour(2026, 1, 30), jour(2026, 2, 2)).kwh) < 1e-9);
+});
